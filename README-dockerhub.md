@@ -27,6 +27,14 @@ This container runs a Web UI for testing the new MTA-STS standard for downgrade-
 
 ## 🚀 Quick Start
 
+Create a local `settings.json` from the example included in the image, then edit it for your installation:
+
+```bash
+docker run --rm --entrypoint cat wydler/mta-sts-uwsgi:latest /var/www/html/mta-sts/settings.example.json > settings.json
+```
+
+Keep this instance-specific file out of version control. The application reads it when it starts.
+
 ```yaml
 ---
 services:
@@ -53,13 +61,22 @@ services:
       - "/etc/timezone:/etc/timezone:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    configs:
+      - source: app_settings
+        target: /var/www/html/mta-sts/settings.json
 
 
 networks:
   default:
     enable_ipv6: true
     name: wydler-mta-sts_default
+
+configs:
+  app_settings:
+    file: ./settings.json
 ```
+
+The image also contains the example settings as a default. The Compose config above overrides them with your local file; recreate the app container after changing the file.
 
 ## ⚙️ Environment Variables
 
