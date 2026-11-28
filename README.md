@@ -37,7 +37,12 @@ The simplest way to run the container is the following commands.
     "ip6tables": true
   }
   ```
-3. Create a `docker-compose.yml`:
+3. Create a local `settings.json` from the example included in the image:
+  ```bash
+  docker run --rm --entrypoint cat wydler/mta-sts-uwsgi:latest /var/www/html/mta-sts/settings.example.json > settings.json
+  ```
+  Edit this file as needed. It is ignored by Git so instance-specific settings are not committed.
+4. Create a `docker-compose.yml`:
 ```yml
 ---
 services:
@@ -64,13 +69,20 @@ services:
       - "/etc/timezone:/etc/timezone:ro"
       - "/etc/localtime:/etc/localtime:ro"
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    configs:
+      - source: app_settings
+        target: /var/www/html/mta-sts/settings.json
 
 
 networks:
   default:
     enable_ipv6: true
     name: wydler-mta-sts_default
+
+configs:
+  app_settings:
+    file: ./settings.json
 ```
 
-4. Starting application with `docker compose up -d`.
-5. Don't forget to test, that the applcation works sucessully (e.g. http://IP-Addresse or FQDN/).
+5. Start the application with `docker compose up -d`.
+6. Test that the application works successfully (e.g. http://IP-Address or FQDN/). The image includes the example as a default; the Compose config above overrides it with your local file. Recreate the app container after changing the file.

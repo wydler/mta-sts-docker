@@ -62,6 +62,7 @@ RUN chmod 755 /etc/uwsgi/vassals
 #############################################
 RUN mkdir -p /var/www/html/mta-sts
 COPY rootfs/mta-sts /var/www/html/mta-sts/
+RUN cp /var/www/html/mta-sts/settings.example.json /var/www/html/mta-sts/settings.json
 
 
 #############################################
